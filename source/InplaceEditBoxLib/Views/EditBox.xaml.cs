@@ -26,8 +26,8 @@ namespace InplaceEditBoxLib.Views
     /// This code used part of ATC Avalon Team's work
     /// (http://blogs.msdn.com/atc_avalon_team/archive/2006/03/14/550934.aspx)
     /// </summary>
-    [TemplatePart(Name = "PART_TextBlockPart", Type = typeof(TextBlock))]
-    [TemplatePart(Name = "PART_MeasureTextBlock", Type = typeof(TextBlock))]
+    [TemplatePart( Name = "PART_TextBlockPart", Type = typeof( TextBlock ) )]
+    [TemplatePart( Name = "PART_MeasureTextBlock", Type = typeof( TextBlock ) )]
     public class EditBox : Control
     {
         #region fields
@@ -40,9 +40,27 @@ namespace InplaceEditBoxLib.Views
         /// dependency property which can be used to set the foreground color of the textblock
         /// portion in the control.
         /// </summary>
+        [Obsolete( $"This brush is bound to dynamic resource with Freeze state problems. " +
+            $"Use {nameof( EffectiveDisplayTextForegroundBrushProperty )} instead.", false )]
         public static readonly DependencyProperty DisplayTextForegroundBrushProperty =
-            DependencyProperty.Register("DisplayTextForegroundBrush", typeof(SolidColorBrush),
-                typeof(EditBox), new PropertyMetadata(new SolidColorBrush(Color.FromRgb(0,0,0))));
+            DependencyProperty.Register( "DisplayTextForegroundBrush", typeof( SolidColorBrush ),
+                typeof( EditBox ), new PropertyMetadata( new SolidColorBrush( Color.FromRgb( 0, 0, 0 ) ) ) );
+
+        /// <summary>
+        /// <see cref="DisplayTextForegroundBrush"/> are dynamic brush with Freeze state problems. This is a temporary workaround while we dont need multi-theming support.
+        /// </summary>
+        public static readonly DependencyProperty EffectiveDisplayTextForegroundBrushProperty =
+            DependencyProperty.Register( nameof( EffectiveDisplayTextForegroundBrush ), typeof( SolidColorBrush ),
+                typeof( EditBox ), new PropertyMetadata( new SolidColorBrush( Color.FromRgb( 0, 0, 0 ) ) ) );
+
+        /// <summary>
+        /// Gets/sets the effective foreground brush for the textblock portion in the control. 
+        /// </summary>
+        public SolidColorBrush EffectiveDisplayTextForegroundBrush
+        {
+            get { return (SolidColorBrush) GetValue( EffectiveDisplayTextForegroundBrushProperty ); }
+            set { SetValue( EffectiveDisplayTextForegroundBrushProperty, value ); }
+        }
 
         /// <summary>
         /// TextProperty DependencyProperty should be used to indicate
@@ -51,10 +69,10 @@ namespace InplaceEditBoxLib.Views
         private static readonly DependencyProperty TextProperty =
                 DependencyProperty.Register(
                         "Text",
-                        typeof(string),
-                        typeof(EditBox),
-                        new FrameworkPropertyMetadata(string.Empty,
-                          new PropertyChangedCallback(OnTextChangedCallback)));
+                        typeof( string ),
+                        typeof( EditBox ),
+                        new FrameworkPropertyMetadata( string.Empty,
+                          new PropertyChangedCallback( OnTextChangedCallback ) ) );
 
         /// <summary>
         /// Backing storage of DisplayText dependency property should be used to indicate
@@ -62,10 +80,10 @@ namespace InplaceEditBoxLib.Views
         /// control is not in edit mode.
         /// </summary>
         private static readonly DependencyProperty DisplayTextProperty =
-                DependencyProperty.Register("DisplayText",
-                                            typeof(string),
-                                            typeof(EditBox),
-                                            new PropertyMetadata(string.Empty));
+                DependencyProperty.Register( "DisplayText",
+                                            typeof( string ),
+                                            typeof( EditBox ),
+                                            new PropertyMetadata( string.Empty ) );
 
         /// <summary>
         /// IsEditingProperty DependencyProperty
@@ -73,9 +91,9 @@ namespace InplaceEditBoxLib.Views
         private static readonly DependencyProperty IsEditingProperty =
                 DependencyProperty.Register(
                         "IsEditing",
-                        typeof(bool),
-                        typeof(EditBox),
-                        new FrameworkPropertyMetadata(false));
+                        typeof( bool ),
+                        typeof( EditBox ),
+                        new FrameworkPropertyMetadata( false ) );
 
         /// <summary>
         /// Implement dependency property to determine whether editing data is allowed or not
@@ -84,9 +102,9 @@ namespace InplaceEditBoxLib.Views
         private static readonly DependencyProperty mIsReadOnlyProperty =
                 DependencyProperty.Register(
                         "IsReadOnly",
-                        typeof(bool),
-                        typeof(EditBox),
-                        new FrameworkPropertyMetadata(false));
+                        typeof( bool ),
+                        typeof( EditBox ),
+                        new FrameworkPropertyMetadata( false ) );
 
         /// <summary>
         /// Send a Rename command request to the ViewModel if renaming has been executed
@@ -96,10 +114,10 @@ namespace InplaceEditBoxLib.Views
         /// 3> Control left Edit Mode (with Enter or F2)
         /// </summary>
         public static readonly DependencyProperty RenameCommandProperty =
-            DependencyProperty.Register("RenameCommand",
-                                          typeof(ICommand),
-                                          typeof(EditBox),
-                                          new UIPropertyMetadata(null));
+            DependencyProperty.Register( "RenameCommand",
+                                          typeof( ICommand ),
+                                          typeof( EditBox ),
+                                          new UIPropertyMetadata( null ) );
 
         /// <summary>
         /// Bind this parameter to supply additional information (such as item renamed)
@@ -107,15 +125,15 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public object RenameCommandParameter
         {
-            get { return (object)GetValue(RenameCommandParameterProperty); }
-            set { SetValue(RenameCommandParameterProperty, value); }
+            get { return (object) GetValue( RenameCommandParameterProperty ); }
+            set { SetValue( RenameCommandParameterProperty, value ); }
         }
 
         // Using a DependencyProperty as the backing store for RenameCommandParameter.  This enables animation, styling, binding, etc...
         private static readonly DependencyProperty RenameCommandParameterProperty =
-            DependencyProperty.Register("RenameCommandParameter",
-                typeof(object),
-                typeof(EditBox), new PropertyMetadata(null));
+            DependencyProperty.Register( "RenameCommandParameter",
+                typeof( object ),
+                typeof( EditBox ), new PropertyMetadata( null ) );
 
         /// <summary>
         /// Send a Rename cancelled command request to the ViewModel if renaming has been cancelled
@@ -150,22 +168,22 @@ namespace InplaceEditBoxLib.Views
         /// Backing store of dependency property
         /// </summary>
         public static readonly DependencyProperty InvalidInputCharactersProperty =
-            DependencyProperty.Register("InvalidInputCharacters",
-                                        typeof(string), typeof(EditBox), new PropertyMetadata(null));
+            DependencyProperty.Register( "InvalidInputCharacters",
+                                        typeof( string ), typeof( EditBox ), new PropertyMetadata( null ) );
 
         /// <summary>
         /// Backing store of dependency property
         /// </summary>
         public static readonly DependencyProperty InvalidInputCharactersErrorMessageProperty =
-            DependencyProperty.Register("InvalidInputCharactersErrorMessage",
-                               typeof(string), typeof(EditBox), new PropertyMetadata(null));
+            DependencyProperty.Register( "InvalidInputCharactersErrorMessage",
+                               typeof( string ), typeof( EditBox ), new PropertyMetadata( null ) );
 
         /// <summary>
         /// Backing store of dependency property
         /// </summary>
         public static readonly DependencyProperty InvalidInputCharactersErrorMessageTitleProperty =
-            DependencyProperty.Register("InvalidInputCharactersErrorMessageTitle",
-                               typeof(string), typeof(EditBox), new PropertyMetadata(null));
+            DependencyProperty.Register( "InvalidInputCharactersErrorMessageTitle",
+                               typeof( string ), typeof( EditBox ), new PropertyMetadata( null ) );
         #endregion InvalidCharacters dependency properties
 
         #region Mouse Events to trigger renaming with timed mouse click gesture
@@ -175,7 +193,7 @@ namespace InplaceEditBoxLib.Views
         /// context menu or F2 key only).
         /// </summary>
         public static readonly DependencyProperty IsEditableOnDoubleClickProperty =
-            DependencyProperty.Register("IsEditableOnDoubleClick", typeof(bool), typeof(EditBox), new PropertyMetadata(true));
+            DependencyProperty.Register( "IsEditableOnDoubleClick", typeof( bool ), typeof( EditBox ), new PropertyMetadata( true ) );
 
         /// <summary>
         /// The maximum time between the last click and the current one that will allow the user to edit the text block.
@@ -183,8 +201,8 @@ namespace InplaceEditBoxLib.Views
         /// Default is 700 ms.
         /// </summary>
         public static readonly DependencyProperty MaximumClickTimeProperty =
-            DependencyProperty.Register("MaximumClickTime", typeof(double),
-                                        typeof(EditBox), new UIPropertyMetadata(700d));
+            DependencyProperty.Register( "MaximumClickTime", typeof( double ),
+                                        typeof( EditBox ), new UIPropertyMetadata( 700d ) );
 
         /// <summary>
         /// The minimum time between the last click and the current one that will allow the user to edit the text block.
@@ -192,8 +210,8 @@ namespace InplaceEditBoxLib.Views
         /// Default is 300 ms.
         /// </summary>
         public static readonly DependencyProperty MinimumClickTimeProperty =
-            DependencyProperty.Register("MinimumClickTime",
-                                        typeof(double), typeof(EditBox), new UIPropertyMetadata(300d));
+            DependencyProperty.Register( "MinimumClickTime",
+                                        typeof( double ), typeof( EditBox ), new UIPropertyMetadata( 300d ) );
 
         DateTime _LastClicked;
         #endregion Mouse Events to trigger renaming with timed mouse click gesture
@@ -239,8 +257,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         static EditBox()
         {
-            DefaultStyleKeyProperty.OverrideMetadata(typeof(EditBox),
-                new FrameworkPropertyMetadata(typeof(EditBox)));
+            DefaultStyleKeyProperty.OverrideMetadata( typeof( EditBox ),
+                new FrameworkPropertyMetadata( typeof( EditBox ) ) );
         }
 
         /// <summary>
@@ -251,7 +269,7 @@ namespace InplaceEditBoxLib.Views
             _TextBox = null;
 
             // do not implement interaction logic for WPF Design-Time
-            if (DesignerProperties.GetIsInDesignMode(new System.Windows.DependencyObject()))
+            if( DesignerProperties.GetIsInDesignMode( new System.Windows.DependencyObject() ) )
                 return;
 
             this.DataContextChanged += this.OnDataContextChanged;
@@ -260,13 +278,13 @@ namespace InplaceEditBoxLib.Views
             this.Unloaded += OnEditBox_Unloaded;
         }
 
-        private void EditBox_Loaded(object sender, RoutedEventArgs e)
+        private void EditBox_Loaded( object sender, RoutedEventArgs e )
         {
             this.Loaded -= EditBox_Loaded;
 
             _ViewModel = DataContext as IEditBox;
 
-            if (_ViewModel != null)
+            if( _ViewModel != null )
             {
                 // Link to show notification pop-up message event
                 _ViewModel.ShowNotificationMessage += ViewModel_ShowNotificationMessage;
@@ -279,10 +297,12 @@ namespace InplaceEditBoxLib.Views
         /// <summary>
         /// Gets/sets the foreground color of the textblock portion in the control.
         /// </summary>
+        [Obsolete( $"This brush is bound to dynamic resource with Freeze state problems. " +
+            $"Use {nameof( EffectiveDisplayTextForegroundBrush )} instead.", false )]
         public SolidColorBrush DisplayTextForegroundBrush
         {
-            get { return (SolidColorBrush)GetValue(DisplayTextForegroundBrushProperty); }
-            set { SetValue(DisplayTextForegroundBrushProperty, value); }
+            get { return (SolidColorBrush) GetValue( DisplayTextForegroundBrushProperty ); }
+            set { SetValue( DisplayTextForegroundBrushProperty, value ); }
         }
 
         /// <summary>
@@ -293,12 +313,12 @@ namespace InplaceEditBoxLib.Views
         {
             private get
             {
-                return (string)GetValue(EditBox.TextProperty);
+                return (string) GetValue( EditBox.TextProperty );
             }
 
             set
             {
-                SetValue(EditBox.TextProperty, value);
+                SetValue( EditBox.TextProperty, value );
             }
         }
 
@@ -311,8 +331,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public string DisplayText
         {
-            private get { return (string)this.GetValue(DisplayTextProperty); }
-            set { this.SetValue(DisplayTextProperty, value); }
+            private get { return (string) this.GetValue( DisplayTextProperty ); }
+            set { this.SetValue( DisplayTextProperty, value ); }
         }
 
         /// <summary>
@@ -321,8 +341,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public bool IsReadOnly
         {
-            get { return (bool)GetValue(mIsReadOnlyProperty); }
-            set { SetValue(mIsReadOnlyProperty, value); }
+            get { return (bool) GetValue( mIsReadOnlyProperty ); }
+            set { SetValue( mIsReadOnlyProperty, value ); }
         }
 
         /// <summary>
@@ -338,15 +358,15 @@ namespace InplaceEditBoxLib.Views
         {
             get
             {
-                return (bool)GetValue(EditBox.IsEditingProperty);
+                return (bool) GetValue( EditBox.IsEditingProperty );
             }
 
             private set
             {
-                SetValue(EditBox.IsEditingProperty, value);
+                SetValue( EditBox.IsEditingProperty, value );
 
-                if (_Adorner != null)
-                    _Adorner.UpdateVisibilty(value);
+                if( _Adorner != null )
+                    _Adorner.UpdateVisibilty( value );
             }
         }
 
@@ -361,8 +381,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public ICommand RenameCommand
         {
-            get { return (ICommand)GetValue(RenameCommandProperty); }
-            set { SetValue(RenameCommandProperty, value); }
+            get { return (ICommand) GetValue( RenameCommandProperty ); }
+            set { SetValue( RenameCommandProperty, value ); }
         }
 
         /// <summary>
@@ -387,8 +407,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public bool IsEditableOnDoubleClick
         {
-            get { return (bool)GetValue(IsEditableOnDoubleClickProperty); }
-            set { SetValue(IsEditableOnDoubleClickProperty, value); }
+            get { return (bool) GetValue( IsEditableOnDoubleClickProperty ); }
+            set { SetValue( IsEditableOnDoubleClickProperty, value ); }
         }
 
         /// <summary>
@@ -397,8 +417,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public string InvalidInputCharacters
         {
-            get { return (string)GetValue(InvalidInputCharactersProperty); }
-            set { SetValue(InvalidInputCharactersProperty, value); }
+            get { return (string) GetValue( InvalidInputCharactersProperty ); }
+            set { SetValue( InvalidInputCharactersProperty, value ); }
         }
 
         /// <summary>
@@ -407,8 +427,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public string InvalidInputCharactersErrorMessage
         {
-            get { return (string)GetValue(InvalidInputCharactersErrorMessageProperty); }
-            set { SetValue(InvalidInputCharactersErrorMessageProperty, value); }
+            get { return (string) GetValue( InvalidInputCharactersErrorMessageProperty ); }
+            set { SetValue( InvalidInputCharactersErrorMessageProperty, value ); }
         }
 
         /// <summary>
@@ -420,8 +440,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public string InvalidInputCharactersErrorMessageTitle
         {
-            get { return (string)GetValue(InvalidInputCharactersErrorMessageTitleProperty); }
-            set { SetValue(InvalidInputCharactersErrorMessageTitleProperty, value); }
+            get { return (string) GetValue( InvalidInputCharactersErrorMessageTitleProperty ); }
+            set { SetValue( InvalidInputCharactersErrorMessageTitleProperty, value ); }
         }
         #endregion InvalidCharacters dependency properties
 
@@ -432,8 +452,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public double MinimumClickTime
         {
-            get { return (double)GetValue(MinimumClickTimeProperty); }
-            set { SetValue(MinimumClickTimeProperty, value); }
+            get { return (double) GetValue( MinimumClickTimeProperty ); }
+            set { SetValue( MinimumClickTimeProperty, value ); }
         }
 
         /// <summary>
@@ -442,8 +462,8 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         public double MaximumClickTime
         {
-            get { return (double)GetValue(MaximumClickTimeProperty); }
-            set { SetValue(MaximumClickTimeProperty, value); }
+            get { return (double) GetValue( MaximumClickTimeProperty ); }
+            set { SetValue( MaximumClickTimeProperty, value ); }
         }
         #endregion Mouse Events to trigger renaming with timed mouse click gesture
         #endregion properties
@@ -456,11 +476,11 @@ namespace InplaceEditBoxLib.Views
         {
             base.OnApplyTemplate();
 
-            _PART_TextBlock = this.GetTemplateChild("PART_TextBlock") as TextBlock;
-            _PART_MeasureTextBlock = this.GetTemplateChild("PART_MeasureTextBlock") as TextBlock;
+            _PART_TextBlock = this.GetTemplateChild( "PART_TextBlock" ) as TextBlock;
+            _PART_MeasureTextBlock = this.GetTemplateChild( "PART_MeasureTextBlock" ) as TextBlock;
 
             // No TextBlock element -> no adorning element -> no adorener!
-            if (_PART_MeasureTextBlock == null || _PART_TextBlock == null)
+            if( _PART_MeasureTextBlock == null || _PART_TextBlock == null )
                 return;
 
             _PART_TextBlock.MouseDown += TextBlock_LeftMouseDown;
@@ -471,13 +491,12 @@ namespace InplaceEditBoxLib.Views
                 // Text="{Binding Path=DisplayText, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource TemplatedParent}}"
                 // Bind TextBox onto editBox control property Text
 
-                Binding binding = new Binding("DisplayText");
+                Binding binding = new Binding( "DisplayText" );
                 binding.Source = this;
                 binding.Mode = BindingMode.OneWay;
                 binding.UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged;
-                _PART_TextBlock.SetBinding(TextBlock.TextProperty, binding);
-            }
-            catch
+                _PART_TextBlock.SetBinding( TextBlock.TextProperty, binding );
+            } catch
             {
             }
         }
@@ -487,12 +506,12 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnEditBox_Unloaded(object sender, EventArgs e)
+        private void OnEditBox_Unloaded( object sender, EventArgs e )
         {
             this.DestroyTip();
 
             // Free event hook-up bewteen view and viewmodel
-            ChangeViewModelLink(null, true);
+            ChangeViewModelLink( null, true );
         }
 
         /// <summary>
@@ -502,14 +521,14 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        private void OnDataContextChanged( object sender, DependencyPropertyChangedEventArgs e )
         {
-            ChangeViewModelLink(e.NewValue as IEditBox);
+            ChangeViewModelLink( e.NewValue as IEditBox );
         }
 
-        private void ChangeViewModelLink(IEditBox viewmodel, bool destroyEvents=false)
+        private void ChangeViewModelLink( IEditBox viewmodel, bool destroyEvents = false )
         {
-            if (_ViewModel != null)
+            if( _ViewModel != null )
             {
                 _ViewModel.ShowNotificationMessage -= ViewModel_ShowNotificationMessage;
                 _ViewModel.RequestEdit -= ViewModel_RequestEdit;
@@ -517,16 +536,15 @@ namespace InplaceEditBoxLib.Views
 
             _ViewModel = viewmodel;
 
-            if (_ViewModel != null)
+            if( _ViewModel != null )
             {
                 // Link to show notification pop-up message event
                 _ViewModel.ShowNotificationMessage += ViewModel_ShowNotificationMessage;
                 _ViewModel.RequestEdit += ViewModel_RequestEdit;
-            }
-            else
+            } else
             {
-                if (destroyEvents == false)
-                    Console.WriteLine("----> VIEW Cannot find IEditBox interface.");
+                if( destroyEvents == false )
+                    Console.WriteLine( "----> VIEW Cannot find IEditBox interface." );
             }
         }
 
@@ -535,24 +553,24 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void TextBlock_LeftMouseDown(object sender, MouseButtonEventArgs e)
+        private void TextBlock_LeftMouseDown( object sender, MouseButtonEventArgs e )
         {
-            if (this.IsEditableOnDoubleClick == false)
+            if( this.IsEditableOnDoubleClick == false )
                 return;
 
-            if (e.ChangedButton != MouseButton.Left)
+            if( e.ChangedButton != MouseButton.Left )
                 return;
 
-            double timeBetweenClicks = (DateTime.Now - _LastClicked).TotalMilliseconds;
+            double timeBetweenClicks = ( DateTime.Now - _LastClicked ).TotalMilliseconds;
             _LastClicked = DateTime.Now;
 
-            if (timeBetweenClicks > MinimumClickTime && timeBetweenClicks < MaximumClickTime)
+            if( timeBetweenClicks > MinimumClickTime && timeBetweenClicks < MaximumClickTime )
             {
                 this.OnSwitchToEditingMode();
 
                 var t = _TextBox as TextBox;
 
-                if (t != null)
+                if( t != null )
                     t.SelectAll();
             }
 
@@ -565,15 +583,15 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ViewModel_RequestEdit(object sender, Events.RequestEdit e)
+        private void ViewModel_RequestEdit( object sender, Events.RequestEdit e )
         {
-            if (this.IsEditing == false)
+            if( this.IsEditing == false )
             {
                 this.OnSwitchToEditingMode();
 
                 var t = _TextBox as TextBox;
 
-                if (t != null)
+                if( t != null )
                     t.SelectAll();
             }
         }
@@ -584,9 +602,9 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ViewModel_ShowNotificationMessage(object sender, UserNotification.Events.ShowNotificationEvent e)
+        private void ViewModel_ShowNotificationMessage( object sender, UserNotification.Events.ShowNotificationEvent e )
         {
-            this.ShowNotification(e.Title, e.Message, true);
+            this.ShowNotification( e.Title, e.Message, true );
         }
 
         /// <summary>
@@ -595,28 +613,28 @@ namespace InplaceEditBoxLib.Views
         /// <param name="title"></param>
         /// <param name="message"></param>
         /// <param name="notifiedFromViewmodel"></param>
-        private void ShowNotification(string title, string message, bool notifiedFromViewmodel)
+        private void ShowNotification( string title, string message, bool notifiedFromViewmodel )
         {
-            lock (_lockObject)
+            lock( _lockObject )
             {
                 _DestroyNotificationOnFocusChange = notifiedFromViewmodel;
 
-                if (_Tip == null)
+                if( _Tip == null )
                 {
                     _Tip = new SimpleNotificationWindow();
 
-                    var ownerWindow = this.GetDpObjectFromVisualTree(this, typeof(Window)) as Window;
+                    var ownerWindow = this.GetDpObjectFromVisualTree( this, typeof( Window ) ) as Window;
                     _Tip.Owner = ownerWindow;
                 }
 
                 NotificationViewModel vm = new NotificationViewModel()
                 {
-                    Title = (string.IsNullOrEmpty(title) ? InplaceEditBoxLib.Local.Strings.STR_MSG_InvalidChar_TITLE : title),
+                    Title = ( string.IsNullOrEmpty( title ) ? InplaceEditBoxLib.Local.Strings.STR_MSG_InvalidChar_TITLE : title ),
                     Message = message,
                     IsTopmost = false
                 };
 
-                _Tip.ShowNotification(vm, this);
+                _Tip.ShowNotification( vm, this );
             }
         }
         #endregion ShowNotification
@@ -628,34 +646,33 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPreviewTextInput(object sender, TextCompositionEventArgs e)
+        private void OnPreviewTextInput( object sender, TextCompositionEventArgs e )
         {
             // Nothing to process if this dependency property is not set
-            if (string.IsNullOrEmpty(this.InvalidInputCharacters) == true)
+            if( string.IsNullOrEmpty( this.InvalidInputCharacters ) == true )
                 return;
 
-            if (e == null)
+            if( e == null )
                 return;
 
-            lock (_lockObject)
+            lock( _lockObject )
             {
-                if (this.IsEditing == true)
+                if( this.IsEditing == true )
                 {
-                    foreach (char item in this.InvalidInputCharacters.ToCharArray())
+                    foreach( char item in this.InvalidInputCharacters.ToCharArray() )
                     {
-                        if (string.Compare(e.Text, item.ToString(), false) == 0)
+                        if( string.Compare( e.Text, item.ToString(), false ) == 0 )
                         {
                             e.Handled = true;
                             break;
                         }
                     }
 
-                    if (e.Handled == true && string.IsNullOrEmpty(this.InvalidInputCharactersErrorMessage) == false)
+                    if( e.Handled == true && string.IsNullOrEmpty( this.InvalidInputCharactersErrorMessage ) == false )
                     {
-                        this.ShowNotification(this.InvalidInputCharactersErrorMessageTitle,
-                                              this.InvalidInputCharactersErrorMessage, false);
-                    }
-                    else
+                        this.ShowNotification( this.InvalidInputCharactersErrorMessageTitle,
+                                              this.InvalidInputCharactersErrorMessage, false );
+                    } else
                         this.DestroyTip(); // Entered string seems to be valid so lets put away that pop-up thing
                 }
             }
@@ -667,9 +684,9 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         /// <param name="d"></param>
         /// <param name="e"></param>
-        private static void OnTextChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void OnTextChangedCallback( DependencyObject d, DependencyPropertyChangedEventArgs e )
         {
-            d.CoerceValue(EditBox.TextProperty);
+            d.CoerceValue( EditBox.TextProperty );
             ////var vm = (EditBox)d;
             ////
             ////vm.Text = (string)e.NewValue;
@@ -679,11 +696,11 @@ namespace InplaceEditBoxLib.Views
         /// When an EditBox is in editing mode, pressing the ENTER or F2
         /// keys switches the EditBox to normal mode.
         /// </summary>
-        private void OnTextBoxKeyDown(object sender, KeyEventArgs e)
+        private void OnTextBoxKeyDown( object sender, KeyEventArgs e )
         {
-            lock (_lockObject)
+            lock( _lockObject )
             {
-                if (e.Key == Key.Escape)
+                if( e.Key == Key.Escape )
                 {
                     this.OnSwitchToNormalMode();
                     e.Handled = true;
@@ -692,9 +709,9 @@ namespace InplaceEditBoxLib.Views
                 }
 
                 // Cancel editing mode (editing string is OK'ed)
-                if (this.IsEditing == true && (e.Key == Key.Enter || e.Key == Key.F2))
+                if( this.IsEditing == true && ( e.Key == Key.Enter || e.Key == Key.F2 ) )
                 {
-                    this.OnSwitchToNormalMode(false);
+                    this.OnSwitchToNormalMode( false );
                     e.Handled = true;
 
                     return;
@@ -706,7 +723,7 @@ namespace InplaceEditBoxLib.Views
         /// If an EditBox loses focus while it is in editing mode, 
         /// the EditBox mode switches to normal mode.
         /// </summary>
-        private void OnTextBoxLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        private void OnTextBoxLostKeyboardFocus( object sender, KeyboardFocusChangedEventArgs e )
         {
             this.OnSwitchToNormalMode();
         }
@@ -716,7 +733,7 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLostFocus(object sender, RoutedEventArgs e)
+        private void OnLostFocus( object sender, RoutedEventArgs e )
         {
             this.OnSwitchToNormalMode();
         }
@@ -726,12 +743,12 @@ namespace InplaceEditBoxLib.Views
         /// If an EditBox is in editing mode and the content of a ListView is
         /// scrolled, then the EditBox switches to normal mode.
         /// </summary>
-        private void OnScrollViewerChanged(object sender, ScrollChangedEventArgs args)
+        private void OnScrollViewerChanged( object sender, ScrollChangedEventArgs args )
         {
-            if (args.HorizontalOffset == 0 && args.VerticalOffset == 0)
+            if( args.HorizontalOffset == 0 && args.VerticalOffset == 0 )
                 return;
 
-            if (this.IsEditing && Mouse.PrimaryDevice.LeftButton == MouseButtonState.Pressed)
+            if( this.IsEditing && Mouse.PrimaryDevice.LeftButton == MouseButtonState.Pressed )
                 this.OnSwitchToNormalMode();
         }
 
@@ -739,49 +756,48 @@ namespace InplaceEditBoxLib.Views
         /// Sets IsEditing to false when the ViewItem that contains an EditBox changes its size
         /// </summary>
         /// <param name="bCancelEdit"></param>
-        private void OnSwitchToNormalMode(bool bCancelEdit = true)
+        private void OnSwitchToNormalMode( bool bCancelEdit = true )
         {
-            lock (_lockObject)
+            lock( _lockObject )
             {
-                if (_DestroyNotificationOnFocusChange == false)
+                if( _DestroyNotificationOnFocusChange == false )
                     DestroyTip();
 
-                if (IsEditing == true)
+                if( IsEditing == true )
                 {
                     string sNewName = string.Empty;
 
-                    if (_TextBox != null)
+                    if( _TextBox != null )
                         sNewName = _TextBox.Text;
 
-                    if (bCancelEdit == false)
+                    if( bCancelEdit == false )
                     {
-                        if (_TextBox != null)
+                        if( _TextBox != null )
                         {
                             // Tell the ViewModel (if any) that we'd like to rename this item
-                            if (RenameCommand != null)
+                            if( RenameCommand != null )
                             {
-                                var tuple = new Tuple<string, object>(sNewName, RenameCommandParameter);
-                                RenameCommand.Execute(tuple);
+                                var tuple = new Tuple<string, object>( sNewName, RenameCommandParameter );
+                                RenameCommand.Execute( tuple );
                             }
                         }
-                    }
-                    else
+                    } else
                     {
-                        if (_TextBox != null)
+                        if( _TextBox != null )
                         {
                             _TextBox.Text = this.Text;
 
                             // Tell the ViewModel (if any) that renaming of this item has been cancelled
-                            if (RenameCancelledCommand != null)
+                            if( RenameCancelledCommand != null )
                             {
-                                RenameCancelledCommand.Execute(RenameCommandParameter);
+                                RenameCancelledCommand.Execute( RenameCommandParameter );
                             }
                         }
                     }
 
                     IsEditing = false;
 
-                    Mouse.RemovePreviewMouseDownOutsideCapturedElementHandler(this, OnMouseDownOutsideElement);
+                    Mouse.RemovePreviewMouseDownOutsideCapturedElementHandler( this, OnMouseDownOutsideElement );
                     ReleaseMouseCapture();
 
                     _PART_TextBlock.Focus();
@@ -797,13 +813,13 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         private void OnSwitchToEditingMode()
         {
-            lock (_lockObject)
+            lock( _lockObject )
             {
-                if (IsReadOnly == false && IsEditing == false)
+                if( IsReadOnly == false && IsEditing == false )
                 {
-                    if (_PART_MeasureTextBlock != null && _PART_TextBlock != null)
+                    if( _PART_MeasureTextBlock != null && _PART_TextBlock != null )
                     {
-                        if (_TextBox == null)
+                        if( _TextBox == null )
                             HookItemsControlEvents();
 
                         _PART_TextBlock.Visibility = System.Windows.Visibility.Hidden;
@@ -833,52 +849,52 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         private void HookItemsControlEvents()
         {
-            if (_PART_MeasureTextBlock == null)
+            if( _PART_MeasureTextBlock == null )
                 return;
 
             _TextBox = new TextBox();
 
-            _Adorner = new EditBoxAdorner(_PART_MeasureTextBlock, _TextBox, this);
-            AdornerLayer layer = AdornerLayer.GetAdornerLayer(_PART_MeasureTextBlock);
+            _Adorner = new EditBoxAdorner( _PART_MeasureTextBlock, _TextBox, this );
+            AdornerLayer layer = AdornerLayer.GetAdornerLayer( _PART_MeasureTextBlock );
 
-            if (layer == null) // This layer does not always seem to be available?
+            if( layer == null ) // This layer does not always seem to be available?
                 return;
 
-            layer.Add(_Adorner);
+            layer.Add( _Adorner );
 
             // try to get the text box focused when layout finishes.
-            _TextBox.LayoutUpdated += new EventHandler(this.OnTextBoxLayoutUpdated);
+            _TextBox.LayoutUpdated += new EventHandler( this.OnTextBoxLayoutUpdated );
 
             CaptureMouse();
-            Mouse.AddPreviewMouseDownOutsideCapturedElementHandler(this, OnMouseDownOutsideElement);
+            Mouse.AddPreviewMouseDownOutsideCapturedElementHandler( this, OnMouseDownOutsideElement );
 
             _TextBox.PreviewTextInput += OnPreviewTextInput;
-            _TextBox.KeyDown += new KeyEventHandler(this.OnTextBoxKeyDown);
-            _TextBox.LostKeyboardFocus += new KeyboardFocusChangedEventHandler(this.OnTextBoxLostKeyboardFocus);
+            _TextBox.KeyDown += new KeyEventHandler( this.OnTextBoxKeyDown );
+            _TextBox.LostKeyboardFocus += new KeyboardFocusChangedEventHandler( this.OnTextBoxLostKeyboardFocus );
 
-            _TextBox.LostFocus += new RoutedEventHandler(this.OnLostFocus);
+            _TextBox.LostFocus += new RoutedEventHandler( this.OnLostFocus );
 
-            _ParentItemsControl = this.GetDpObjectFromVisualTree(this, typeof(ItemsControl)) as ItemsControl;
-            Debug.Assert(_ParentItemsControl != null, "DEBUG ISSUE: No FolderTreeView found.");
+            _ParentItemsControl = this.GetDpObjectFromVisualTree( this, typeof( ItemsControl ) ) as ItemsControl;
+            Debug.Assert( _ParentItemsControl != null, "DEBUG ISSUE: No FolderTreeView found." );
 
-            if (_ParentItemsControl != null)
+            if( _ParentItemsControl != null )
             {
                 // Handle events on parent control and determine whether to switch to Normal mode or stay in editing mode
-                _ParentItemsControl.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(this.OnScrollViewerChanged));
-                _ParentItemsControl.AddHandler(ScrollViewer.MouseWheelEvent, new RoutedEventHandler((s, e) => this.OnSwitchToNormalMode()), true);
+                _ParentItemsControl.AddHandler( ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler( this.OnScrollViewerChanged ) );
+                _ParentItemsControl.AddHandler( ScrollViewer.MouseWheelEvent, new RoutedEventHandler( ( s, e ) => this.OnSwitchToNormalMode() ), true );
 
-                _ParentItemsControl.MouseDown += new MouseButtonEventHandler((s, e) => this.OnSwitchToNormalMode());
-                _ParentItemsControl.SizeChanged += new SizeChangedEventHandler((s, e) => this.OnSwitchToNormalMode());
+                _ParentItemsControl.MouseDown += new MouseButtonEventHandler( ( s, e ) => this.OnSwitchToNormalMode() );
+                _ParentItemsControl.SizeChanged += new SizeChangedEventHandler( ( s, e ) => this.OnSwitchToNormalMode() );
 
                 // Restrict text box to visible area of scrollviewer
-                this.ParentScrollViewer = this.GetDpObjectFromVisualTree(_ParentItemsControl, typeof(ScrollViewer)) as ScrollViewer;
+                this.ParentScrollViewer = this.GetDpObjectFromVisualTree( _ParentItemsControl, typeof( ScrollViewer ) ) as ScrollViewer;
 
-                if (this.ParentScrollViewer == null)
-                    this.ParentScrollViewer = FindVisualChild<ScrollViewer>(_ParentItemsControl);
+                if( this.ParentScrollViewer == null )
+                    this.ParentScrollViewer = FindVisualChild<ScrollViewer>( _ParentItemsControl );
 
-                Debug.Assert(this.ParentScrollViewer != null, "DEBUG ISSUE: No ScrollViewer found.");
+                Debug.Assert( this.ParentScrollViewer != null, "DEBUG ISSUE: No ScrollViewer found." );
 
-                if (this.ParentScrollViewer != null)
+                if( this.ParentScrollViewer != null )
                     _TextBox.MaxWidth = this.ParentScrollViewer.ViewportWidth;
             }
         }
@@ -887,17 +903,17 @@ namespace InplaceEditBoxLib.Views
         /// Walk visual tree to find the first DependencyObject of a specific type.
         /// (This method works for finding a ScrollViewer within a TreeView).
         /// </summary>
-        private DependencyObject GetDpObjectFromVisualTree(DependencyObject startObject, Type type)
+        private DependencyObject GetDpObjectFromVisualTree( DependencyObject startObject, Type type )
         {
             // Walk the visual tree to get the parent(ItemsControl)
             // of this control
             DependencyObject parent = startObject;
-            while (parent != null)
+            while( parent != null )
             {
-                if (type.IsInstanceOfType(parent))
+                if( type.IsInstanceOfType( parent ) )
                     break;
                 else
-                    parent = VisualTreeHelper.GetParent(parent);
+                    parent = VisualTreeHelper.GetParent( parent );
             }
 
             return parent;
@@ -911,20 +927,20 @@ namespace InplaceEditBoxLib.Views
         /// <typeparam name="childItem"></typeparam>
         /// <param name="obj"></param>
         /// <returns></returns>
-        private static childItem FindVisualChild<childItem>(DependencyObject obj) where childItem : DependencyObject
+        private static childItem FindVisualChild<childItem>( DependencyObject obj ) where childItem : DependencyObject
         {
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(obj); i++)
+            for( int i = 0; i < VisualTreeHelper.GetChildrenCount( obj ); i++ )
             {
-                DependencyObject child = VisualTreeHelper.GetChild(obj, i);
+                DependencyObject child = VisualTreeHelper.GetChild( obj, i );
 
-                if (child != null && child is childItem)
-                    return (childItem)child;
+                if( child != null && child is childItem )
+                    return (childItem) child;
 
                 else
                 {
-                    childItem childOfChild = FindVisualChild<childItem>(child);
+                    childItem childOfChild = FindVisualChild<childItem>( child );
 
-                    if (childOfChild != null)
+                    if( childOfChild != null )
                         return childOfChild;
                 }
             }
@@ -937,9 +953,9 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         private void DestroyTip()
         {
-            lock (_lockObject)
+            lock( _lockObject )
             {
-                if (_Tip != null)
+                if( _Tip != null )
                 {
                     _Tip.HideNotification();
                     _Tip.CloseInvokedByParent();
@@ -952,14 +968,14 @@ namespace InplaceEditBoxLib.Views
         /// <summary>
         /// When Layout finish, if in editable mode, update focus status on TextBox.
         /// </summary>
-        private void OnTextBoxLayoutUpdated(object sender, EventArgs e)
+        private void OnTextBoxLayoutUpdated( object sender, EventArgs e )
         {
-            if (_Adorner == null)
+            if( _Adorner == null )
                 return;
 
-            if (_Adorner.IsTextBoxVisible == true)
+            if( _Adorner.IsTextBoxVisible == true )
             {
-                if (_TextBox.IsFocused == false)
+                if( _TextBox.IsFocused == false )
                 {
                     _TextBox.Focus();
                 }
@@ -974,7 +990,7 @@ namespace InplaceEditBoxLib.Views
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMouseDownOutsideElement(object sender, MouseButtonEventArgs e)
+        private void OnMouseDownOutsideElement( object sender, MouseButtonEventArgs e )
         {
             e.Handled = true;
             OnSwitchToNormalMode();

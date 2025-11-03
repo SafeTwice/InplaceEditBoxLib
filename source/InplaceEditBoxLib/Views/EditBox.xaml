@@ -14,7 +14,7 @@
     <Style TargetType="{x:Type local:EditBox}" >
         <Setter Property="HorizontalAlignment" Value="Left"  />
         <Setter Property="VerticalAlignment"   Value="Center" />
-        <Setter Property="DisplayTextForegroundBrush" Value="{DynamicResource {x:Static reskeys:ResourceKeys.NormalForegroundBrushKey}}"/>
+        <Setter Property="EffectiveDisplayTextForegroundBrush" Value="#FF000000" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:EditBox}">
@@ -22,7 +22,7 @@
                         <TextBlock x:Name="PART_TextBlock" MinWidth="10"
                                    HorizontalAlignment="Left"
                                    VerticalAlignment="Center"
-                                   Foreground="{TemplateBinding DisplayTextForegroundBrush}"
+                                   Foreground="{TemplateBinding EffectiveDisplayTextForegroundBrush}"
                      />
 
                         <!-- The measurment textblock is never visible it's simply there to tell the length of a string to the textbox
