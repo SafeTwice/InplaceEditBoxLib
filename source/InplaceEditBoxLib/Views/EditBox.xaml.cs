@@ -89,6 +89,16 @@ namespace InplaceEditBoxLib.Views
                         new FrameworkPropertyMetadata(false));
 
         /// <summary>
+        /// Dependency property for indicating if the edited data is a file name.
+        /// </summary>
+        private static readonly DependencyProperty IsFileNameProperty =
+                DependencyProperty.Register(
+                        "IsFileName",
+                        typeof(bool),
+                        typeof(EditBox),
+                        new FrameworkPropertyMetadata(false) );
+
+        /// <summary>
         /// Send a Rename command request to the ViewModel if renaming has been executed
         /// 
         /// 1> Control entered Edit mode
@@ -326,6 +336,15 @@ namespace InplaceEditBoxLib.Views
         }
 
         /// <summary>
+        /// Indicates if the edited data is a file name.
+        /// </summary>
+        public bool IsFileName
+        {
+            get { return (bool) GetValue(IsFileNameProperty); }
+            set { SetValue(IsFileNameProperty, value); }
+        }
+
+        /// <summary>
         /// Gets the scrollviewer in which this control is embeded.
         /// </summary>
         internal ScrollViewer ParentScrollViewer { get; private set; }
@@ -550,10 +569,7 @@ namespace InplaceEditBoxLib.Views
             {
                 this.OnSwitchToEditingMode();
 
-                var t = _TextBox as TextBox;
-
-                if (t != null)
-                    t.SelectAll();
+                this.PrepareInitialEditSelection();
             }
 
             e.Handled = false;
@@ -571,11 +587,27 @@ namespace InplaceEditBoxLib.Views
             {
                 this.OnSwitchToEditingMode();
 
-                var t = _TextBox as TextBox;
-
-                if (t != null)
-                    t.SelectAll();
+                this.PrepareInitialEditSelection();
             }
+        }
+
+        private void PrepareInitialEditSelection()
+        {
+            if(_TextBox == null)
+            {
+                return;
+            }
+            else if(IsFileName)
+            {
+                var fileExtensionIndex = _TextBox.Text.LastIndexOf('.');
+                if(fileExtensionIndex > 0)
+                {
+                    _TextBox.Select(0, fileExtensionIndex);
+                    return;
+                }
+            }
+
+            _TextBox.SelectAll();
         }
 
         #region ShowNotification
