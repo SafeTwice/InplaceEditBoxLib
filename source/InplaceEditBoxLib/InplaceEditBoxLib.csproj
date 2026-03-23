@@ -2,9 +2,9 @@
 
   <PropertyGroup>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>1.4.2</Version>
-    <AssemblyVersion>1.4.2.0</AssemblyVersion>
-    <FileVersion>1.4.2.0</FileVersion>
+    <Version>1.4.3-stw.1</Version>
+    <AssemblyVersion>1.4.3.101</AssemblyVersion>
+    <FileVersion>1.4.3.101</FileVersion>
     <Company>Open Source</Company>
     <Product>InplaceEditBoxLib</Product>
     <Copyright>2014-2022</Copyright>
