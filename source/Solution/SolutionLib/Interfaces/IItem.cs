@@ -45,6 +45,11 @@
         bool IsReadOnly { get; }
 
         /// <summary>
+        /// Gets whether the item represents a file-like item.
+        /// </summary>
+        bool IsFile { get; }
+
+        /// <summary>
         /// Gets/sets a string that determines the order in which items are displayed.
         /// </summary>
         string SortKey { get; set; }

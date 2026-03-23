@@ -160,6 +160,17 @@
         }
 
         /// <summary>
+        /// Gets whether the item represents a file-like item.
+        /// </summary>
+        public bool IsFile
+        {
+            get
+            {
+                return this.ItemType == Models.SolutionItemType.File;
+            }
+        }
+
+        /// <summary>
         /// Gets the parent object where this object is the child in the treeview.
         /// </summary>
         public IItem Parent { get { return _Parent; } }
